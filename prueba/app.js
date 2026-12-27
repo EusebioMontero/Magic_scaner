@@ -5,7 +5,7 @@ import { Segmentador, miniatura, nitidez, MW, MH } from './segmentos.js';
 import { titulosParecidos, decidir, ARTE_BAJO } from './fusion.js';
 import { esquinas, RATIO } from './huellas.js';
 
-const VERSION = 'prueba 1';
+const VERSION = 'prueba 2';
 const MARGEN = 0.17; // lo que se guarda alrededor del marco, por si la carta no está bien encajada
 const MUESTREO_MS = 110;
 const TITULO = { x: 0.055, y: 0.034, w: 0.77, h: 0.066 }; // franja del título, en fracción de la carta
@@ -499,6 +499,7 @@ function pintar() {
   }
   $('copiar').hidden = !(l.dudosas.length + l.seguras.length);
   $('informe').hidden = !est.tomas.length;
+  $('fotos').hidden = !est.tomas.some((t) => t.foto);
   if (est.grabando || est.falloOcr) return;
   if (est.cola.length) decir(`Analizando: ${plural(est.cola.length, 'carta')} por mirar…`);
   else if (est.tomas.length) {
@@ -612,6 +613,39 @@ function informe() {
   ].join('\n');
 }
 $('informe').addEventListener('click', () => copiar('informe', informe()));
+
+// Una sola imagen con las fotos numeradas como en el informe, para ver por qué falla una carta.
+$('fotos').addEventListener('click', async () => {
+  const con = est.tomas.map((t, i) => [t, i + 1]).filter(([t]) => t.foto).slice(-24);
+  const W = 420;
+  const H = 590;
+  const cols = Math.min(4, con.length);
+  const c = document.createElement('canvas');
+  c.width = cols * W;
+  c.height = Math.ceil(con.length / cols) * H;
+  const x = c.getContext('2d');
+  x.font = 'bold 34px sans-serif';
+  x.lineWidth = 3;
+  for (const [k, [t, num]] of con.entries()) {
+    const bmp = await createImageBitmap(t.foto.blob);
+    const e = Math.min(W / bmp.width, H / bmp.height);
+    const px = (k % cols) * W;
+    const py = Math.floor(k / cols) * H;
+    x.drawImage(bmp, px, py, bmp.width * e, bmp.height * e);
+    const g = t.foto.guia;
+    x.strokeStyle = '#ffd23f';
+    x.strokeRect(px + g.x * e, py + g.y * e, g.w * e, (g.w / RATIO) * e);
+    x.fillStyle = '#ffd23f';
+    x.fillText(String(num), px + 10, py + 38);
+    bmp.close();
+  }
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'escaner-fotos.jpg';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+});
 
 // La primera carta no debería esperar a que baje el lector de títulos.
 prepararOcr().catch(() => {});

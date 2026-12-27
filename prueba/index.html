@@ -61,14 +61,14 @@
 </style>
 </head>
 <body>
-<header><h1>Escáner MTG</h1><span>prueba con vídeo · <a href="../" style="color:inherit">versión normal</a></span></header>
+<header><h1>Escáner MTG</h1><span>prueba 2 con vídeo · <a href="../" style="color:inherit">versión normal</a></span></header>
 <main>
   <div id="escena">
     <video id="video" playsinline muted></video>
     <div id="marco"></div>
     <div id="aviso" hidden></div>
   </div>
-  <p id="estado" role="status">Graba mientras pasas las cartas por el marco, una a una. Deja cada carta quieta un segundo.</p>
+  <p id="estado" role="status">Graba mientras pasas las cartas por el marco, una a una. Deja cada carta quieta un segundo. Con funda, inclina un poco el móvil si ves reflejos.</p>
   <div id="indice"><span id="indiceTxt">Preparando el índice de ilustraciones…</span><progress id="indiceBarra" max="1"></progress></div>
 
   <div class="acciones">
@@ -76,6 +76,7 @@
     <label class="boton sec" id="archivoBtn">Usar un vídeo guardado<input id="archivo" type="file" accept="video/*"></label>
     <button id="copiar" class="sec" type="button" hidden>Copiar lista</button>
     <button id="informe" class="sec" type="button" hidden>Copiar informe</button>
+    <button id="fotos" class="sec" type="button" hidden>Guardar fotos</button>
   </div>
   <div id="listas"></div>
 </main>

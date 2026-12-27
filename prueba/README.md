@@ -20,3 +20,5 @@ Descarga unas 58.000 miniaturas de Scryfall. Solo se guardan sus huellas, no las
 Los umbrales se ajustaron con 200 imágenes de Scryfall deformadas (giro, desenfoque, luz, reflejos): la carta correcta
 aparecía la primera en 195 y ninguna equivocada pasó de 0,77. No son fotos reales, así que hay que revisarlos con el
 informe que copia la web.
+
+Con fundas simuladas (borde, velo y reflejos) y la carta entre el 62 % y el 96 % del marco, la ilustración acierta 131 de 136.

@@ -244,13 +244,22 @@ function ajustar(ind, img, e, p0, rondas = 4) {
 // guia: { x, y, w } del marco dentro de img. Devuelve
 // { cartas: [{ nombre, s }] (la mejor primero, un solo elemento por nombre), postura }.
 export function reconocer(ind, img, guia, { vuelta = false } = {}) {
+  const cerca = barridoDePosturas(ind, img, guia, vuelta, [0.8, 0.89, 0.98], [-0.075, -0.025, 0.025, 0.075]);
+  if (cerca.cartas[0]?.s >= SUFICIENTE) return cerca;
+  // Con funda se suele encajar la funda en el marco, o alejar el móvil: la carta queda más pequeña y descentrada.
+  const lejos = barridoDePosturas(ind, img, guia, vuelta, [0.56, 0.64, 0.72], [-0.12, -0.072, -0.024, 0.024, 0.072, 0.12]);
+  return (lejos.cartas[0]?.s ?? 0) > (cerca.cartas[0]?.s ?? 0) ? lejos : cerca;
+}
+
+const SUFICIENTE = 0.8; // parecido con el que ya no hace falta buscar más
+
+function barridoDePosturas(ind, img, guia, vuelta, escalas, T) {
   const { n, corta, cortos, invCorta, dims, datos, inv, nombre } = ind;
   const cx = guia.x + guia.w / 2;
   const cy = guia.y + guia.w / RATIO / 2;
   const q = new Float32Array(dims);
   const golpes = new Map(); // huella → { s, p }
-  const T = [-0.075, -0.025, 0.025, 0.075];
-  for (const esc of [0.8, 0.89, 0.98]) {
+  for (const esc of escalas) {
     for (const giro of [-0.1, -0.05, 0, 0.05, 0.1]) {
       for (const dx of T) {
         for (const dy of T) {
@@ -302,7 +311,7 @@ function resumir(ind, res) {
 export function verificar(ind, img, guia, nombres, postura) {
   const inicios = [];
   if (postura) inicios.push(postura);
-  for (const esc of [0.85, 0.96]) {
+  for (const esc of [0.66, 0.76, 0.86, 0.96]) {
     inicios.push([guia.x + guia.w / 2, guia.y + guia.w / RATIO / 2, guia.w * esc, 0]);
   }
   const res = [];
